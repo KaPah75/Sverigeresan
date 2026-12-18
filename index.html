@@ -223,35 +223,29 @@ async function renderRealMap(){
   if(features.length!==16) throw Error("Karttjänsten gav inte alla 16 Värmlandskommuner ("+features.length+" hittades).");
   kommuneFeatures=features;
   vanernRings=[];
+  let waterMessage="Vänerns vattenyta kunde inte hämtas.";
   try{
-   const query="[out:json][timeout:25];relation(1239458);out body geom;";
-   const url="https://overpass-api.de/api/interpreter?data="+encodeURIComponent(query);
-   const osm=await fetch(url).then(r=>{if(!r.ok)throw Error("OpenStreetMap svarade inte");return r.json()});
-   const rel=(osm.elements||[]).find(e=>e.type==="relation"&&e.id===1239458);
-   if(!rel)throw Error("Vänerns sjörelation hittades inte");
-   const segments=(rel.members||[]).filter(m=>m.type==="way"&&m.geometry&&m.geometry.length>1);
-   const pending=segments.map(m=>({role:m.role,points:m.geometry.map(p=>[p.lon,p.lat])}));
-   const same=(a,b)=>Math.abs(a[0]-b[0])<1e-7&&Math.abs(a[1]-b[1])<1e-7;
-   while(pending.length){
-    const first=pending.shift(),ring=first.points.slice();
-    let joined=true,guard=0;
-    while(joined&&!same(ring[0],ring[ring.length-1])&&guard++<segments.length+2){
-     joined=false;
-     for(let i=0;i<pending.length;i++){
-      const seg=pending[i];
-      if(seg.role!==first.role)continue;
-      if(same(ring[ring.length-1],seg.points[0])){ring.push(...seg.points.slice(1));pending.splice(i,1);joined=true;break;}
-      if(same(ring[ring.length-1],seg.points[seg.points.length-1])){ring.push(...seg.points.slice(0,-1).reverse());pending.splice(i,1);joined=true;break;}
-      if(same(ring[0],seg.points[seg.points.length-1])){ring.unshift(...seg.points.slice(0,-1));pending.splice(i,1);joined=true;break;}
-      if(same(ring[0],seg.points[0])){ring.unshift(...seg.points.slice(1).reverse());pending.splice(i,1);joined=true;break;}
-     }
-    }
-    if(ring.length>3&&same(ring[0],ring[ring.length-1]))vanernRings.push({role:first.role,points:ring});
-   }
-   if(!vanernRings.length)throw Error("Kunde inte sammanfoga Vänerns strandlinje");
-  }catch(waterError){console.warn("Vänerns strandlinje kunde inte hämtas:",waterError);}
+   const waterUrl="https://polygons.openstreetmap.fr/get_geojson.py?id=1239458";
+   const waterResponse=await fetch(waterUrl);
+   if(!waterResponse.ok)throw Error("Polygonservern svarade inte ("+waterResponse.status+").");
+   const waterData=await waterResponse.json();
+   let geometry=waterData.geometry||waterData;
+   if(waterData.type==="FeatureCollection"&&waterData.features&&waterData.features.length)geometry=waterData.features[0].geometry;
+   if(geometry.type==="Feature")geometry=geometry.geometry;
+   const rings=[];
+   if(geometry.type==="Polygon")geometry.coordinates.forEach(r=>rings.push(r));
+   else if(geometry.type==="MultiPolygon")geometry.coordinates.forEach(poly=>poly.forEach(r=>rings.push(r)));
+   else throw Error("Vattenlagret hade oväntat format: "+geometry.type);
+   vanernRings=rings.filter(r=>Array.isArray(r)&&r.length>3).map(points=>({points:points.map(p=>[p[0],p[1]])}));
+   if(!vanernRings.length)throw Error("GeoJSON-filen innehöll inga användbara strandlinjer.");
+   waterMessage="Vänerns sjöyta är inläst ("+vanernRings.length+" strandringar).";
+  }catch(waterError){
+   vanernRings=[];
+   waterMessage="VARNING: Vänerns sjöyta kunde inte hämtas. "+waterError.message;
+   console.warn("Vänerns vattenyta kunde inte hämtas:",waterError);
+  }
   drawMunicipalityMap();
-  document.getElementById("mapStatus").textContent="16 kommungränser inlästa. Tryck på en kommun för att öppna dess journal.";
+  document.getElementById("mapStatus").textContent="16 kommungränser inlästa. "+waterMessage+" Tryck på en kommun för att öppna dess journal.";
  }catch(err){
   host.innerHTML='<div class="map-loading">Kunde inte läsa in den geografiska kartan just nu.<br><span class="small">Kontrollera internetanslutningen och ladda om sidan.</span><br><button class="action secondary" onclick="renderRealMap()" style="margin-top:10px">Försök igen</button></div>';
   const s=document.getElementById("mapStatus");if(s)s.textContent=err.message;
