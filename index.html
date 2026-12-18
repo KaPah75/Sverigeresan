@@ -357,7 +357,7 @@ document.getElementById("gpsTest").onclick=()=>{
  status.textContent="Hämtar telefonens position… Tillåt platsåtkomst om webbläsaren frågar.";
  navigator.geolocation.getCurrentPosition(pos=>{status.textContent=`Position hämtad (noggrannhet cirka ${Math.round(pos.coords.accuracy)} meter). Eftersom testplatsen saknar riktiga koordinater sparas detta som ett GPS-test, inte som ett verifierat platsbesök.`;addVisit("GPS")},err=>{status.textContent=err.code===1?"Platsåtkomst nekades. Tillåt platsåtkomst i webbläsaren eller välj manuell registrering.":"Kunde inte hämta positionen. Kontrollera GPS och internetanslutning, eller välj manuell registrering."},{enableHighAccuracy:true,timeout:12000,maximumAge:0});
 };
-document.getElementById("resetData").onclick=()=>{if(confirm("Vill du radera alla lokalt sparade testbesök och poäng?")){data={points:0,visits:[]};save();renderJournal();renderMap();showToast("Testdata har nollställts.")}};
+document.getElementById("resetData").onclick=()=>{if(confirm("Vill du radera alla lokalt sparade testbesök och poäng?")){data={points:0,visits:[],notes:{}};save();renderJournal();renderMap();showToast("Testdata har nollställts.")}};
 renderMap();renderStats();renderJournal();
 </script>
 </body></html>
