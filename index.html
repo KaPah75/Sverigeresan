@@ -224,9 +224,11 @@ async function renderRealMap(){
   kommuneFeatures=features;
   vanernFeatures=[];
   try{
-   const waterUrl="https://gi.karlstad.se/arcgis/rest/services/external/Karlstad_OP2050/MapServer/183/query?where=1%3D1&outFields=*&returnGeometry=true&outSR=4326&f=geojson";
-   const water=await fetch(waterUrl).then(r=>{if(!r.ok)throw Error("Vattenlagret kunde inte hämtas");return r.json()});
+   const waterUrl="https://karta.kalix.se/arcgis/rest/services/Myndighetsdata/Underlagsdata_myndigheter_webb_extern/MapServer/137/query?where=VYNAMN%3D%27V%C3%A4nern%27&outFields=VYNAMN&returnGeometry=true&outSR=4326&f=geojson";
+   const water=await fetch(waterUrl).then(r=>{if(!r.ok)throw Error("SMHI:s vattenpolygon kunde inte hämtas");return r.json()});
+   if(water.error)throw Error(water.error.message||"Fel från vattentjänsten");
    vanernFeatures=water.features||[];
+   if(!vanernFeatures.length)throw Error("Ingen vattenpolygon för Vänern hittades");
   }catch(waterError){console.warn("Vänerns vattenlager kunde inte hämtas:",waterError);}
   drawMunicipalityMap();
   document.getElementById("mapStatus").textContent="16 kommungränser inlästa. Tryck på en kommun för att öppna dess journal.";
