@@ -27,6 +27,13 @@ p{line-height:1.45;margin:7px 0;color:#574936}
 .mapbox{background:#d7c49b;border:2px solid #8e7045;border-radius:7px;padding:12px;position:relative;overflow:hidden}
 .mapbox:before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(35deg,transparent 0 22px,#8d805a13 23px 24px)}
 .maptitle{text-align:center;font:11px Arial,sans-serif;letter-spacing:2px;color:#62543c;margin-bottom:10px;position:relative}
+.real-map{position:relative;min-height:290px;background:linear-gradient(145deg,#d9c99e,#c9b786);border:1px solid #9a7a4c;border-radius:5px;overflow:hidden}
+.real-map svg{display:block;width:100%;height:auto;max-height:520px;touch-action:manipulation}
+.real-map .muni-shape{fill:#e9d8b4;stroke:#8b7049;stroke-width:1.35;vector-effect:non-scaling-stroke;cursor:pointer;transition:fill .15s}
+.real-map .muni-shape:focus,.real-map .muni-shape:hover{fill:#d1b77f;outline:none}
+.real-map .muni-shape.visited{fill:#aab18b;stroke:#526344}
+.real-map .muni-label{font:12px Georgia,serif;fill:#3b3022;text-anchor:middle;pointer-events:none;paint-order:stroke;stroke:#f0e2c4;stroke-width:2.5px;stroke-linejoin:round}
+.map-loading{padding:55px 10px;text-align:center;color:#6b5638;font-style:italic}
 .municipalities{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;position:relative}
 .muni{min-height:58px;background:#eaddbc;border:1px solid #92754a;border-radius:5px;color:#3c3022;padding:6px 3px;font:12px Georgia,serif;box-shadow:0 2px 3px #57442a38}
 .muni:active,.muni:hover{background:#c9ae78}
@@ -79,11 +86,14 @@ footer{text-align:center;padding:15px;color:#d9c49d;background:#302319;font:11px
   </div>
   <div class="panel">
     <h2>Värmland</h2>
-    <p class="small">Välj en av landskapets 16 kommuner. Kartbilden är en förenklad översikt i denna första prototyp; kommunernas exakta gränser och geografiska placering kommer i nästa kartversion.</p>
+    <p class="small">Välj en av landskapets 16 kommuner. Kommunerna visas med geografiska gränser. Tryck på en kommun för att öppna dess upptäcktsjournal.</p>
     <div class="mapbox">
-      <div class="maptitle">VÄRMLAND · KOMMUNKARTA</div>
-      <div class="municipalities" id="muniGrid"></div>
-      <div class="legend"><span><i class="dot"></i>Kommun med registrerat besök</span><span>◇ Ej besökt</span></div>
+      <div class="maptitle">VÄRMLAND · GEOGRAFISK KOMMUNKARTA</div>
+      <div id="realMap" class="real-map" role="group" aria-label="Klickbar karta över Värmlands kommuner">
+        <div class="map-loading">🧭 Hämtar kommungränser …</div>
+      </div>
+      <div class="legend"><span><i class="dot"></i>Kommun med registrerat besök</span><span>◇ Tryck på en kommun</span></div>
+      <div id="mapStatus" class="small" style="text-align:center;margin-top:8px">Kommungränser från geografisk datatjänst.</div>
     </div>
   </div>
   <div class="panel">
@@ -187,7 +197,66 @@ function save(){localStorage.setItem(storageKey,JSON.stringify(data));renderStat
 function showToast(msg){const t=document.getElementById("toast");t.textContent=msg;t.style.display="block";setTimeout(()=>t.style.display="none",2600)}
 function show(view){["mapView","municipalityView","categoryView","journalView","aboutView"].forEach(x=>document.getElementById(x).classList.add("hidden"));document.getElementById(view).classList.remove("hidden");document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("active",(view==="mapView"&&b.dataset.tab==="map")||(view==="journalView"&&b.dataset.tab==="journal")||(view==="aboutView"&&b.dataset.tab==="about")));window.scrollTo(0,0)}
 function visitedMunicipalities(){return [...new Set(data.visits.map(v=>v.municipality))]}
-function renderMap(){const grid=document.getElementById("muniGrid");grid.innerHTML="";municipalities.forEach(m=>{const b=document.createElement("button");b.className="muni"+(visitedMunicipalities().includes(m)?" visited":"");b.textContent=m;b.onclick=()=>openMunicipality(m);grid.appendChild(b)})}
+let kommuneFeatures=[];
+function renderMap(){renderRealMap();renderStats()}
+async function renderRealMap(){
+ const host=document.getElementById("realMap"); if(!host)return;
+ if(!kommuneFeatures.length){host.innerHTML='<div class="map-loading">🧭 Hämtar kommungränser …</div>';}
+ try{
+  const base="https://services9.arcgis.com/BH6j7VrWdIXhhNYw/arcgis/rest/services/Kommungränser_Lantmäteriet/FeatureServer/0";
+  const meta=await fetch(base+"?f=pjson").then(r=>{if(!r.ok)throw Error("Karttjänsten svarade inte");return r.json()});
+  const fields=meta.fields||[];
+  const countyField=fields.find(x=>/länskod/i.test((x.alias||"")+" "+x.name))||fields.find(x=>/länsnamn/i.test((x.alias||"")+" "+x.name));
+  let where="1=1";
+  if(countyField){const isCode=/kod/i.test((countyField.alias||"")+" "+countyField.name);where=isCode?countyField.name+"=17":countyField.name+"='Värmlands län'";}
+  const params=new URLSearchParams({where,outFields:"*",returnGeometry:"true",outSR:"4326",f:"geojson"});
+  const gj=await fetch(base+"/query?"+params.toString()).then(r=>{if(!r.ok)throw Error("Kunde inte hämta kartgeometrin");return r.json()});
+  let features=(gj.features||[]).filter(ft=>{
+    const p=ft.properties||{};
+    const name=Object.entries(p).find(([k])=>/kommunnamn|kommunnamn/i.test(k));
+    const county=Object.entries(p).find(([k])=>/länsnamn/i.test(k));
+    const code=Object.entries(p).find(([k])=>/länskod/i.test(k));
+    return municipalities.includes(name?name[1]:"") && (!county||String(county[1]).toLowerCase().includes("värmland")) && (!code||String(code[1])==="17");
+  });
+  const nameField=fields.find(x=>/kommunnamn/i.test((x.alias||"")+" "+x.name));
+  if(!features.length && gj.features){features=gj.features.filter(ft=>municipalities.some(n=>Object.values(ft.properties||{}).includes(n)));}
+  if(features.length!==16) throw Error("Karttjänsten gav inte alla 16 Värmlandskommuner ("+features.length+" hittades).");
+  kommuneFeatures=features;
+  drawMunicipalityMap();
+  document.getElementById("mapStatus").textContent="16 kommungränser inlästa. Tryck på en kommun för att öppna dess journal.";
+ }catch(err){
+  host.innerHTML='<div class="map-loading">Kunde inte läsa in den geografiska kartan just nu.<br><span class="small">Kontrollera internetanslutningen och ladda om sidan.</span><br><button class="action secondary" onclick="renderRealMap()" style="margin-top:10px">Försök igen</button></div>';
+  const s=document.getElementById("mapStatus");if(s)s.textContent=err.message;
+ }
+}
+function drawMunicipalityMap(){
+ const host=document.getElementById("realMap"),all=[];
+ function coordsOf(g){if(!g)return;const walk=a=>{if(typeof a[0]==="number"){all.push(a);return}a.forEach(walk)};walk(g.coordinates||[])}
+ kommuneFeatures.forEach(f=>coordsOf(f.geometry));
+ const xs=all.map(p=>p[0]),ys=all.map(p=>p[1]),minX=Math.min(...xs),maxX=Math.max(...xs),minY=Math.min(...ys),maxY=Math.max(...ys);
+ const W=600,H=620,pad=24,scale=Math.min((W-2*pad)/(maxX-minX),(H-2*pad)/(maxY-minY));
+ const project=p=>[pad+(p[0]-minX)*scale,H-pad-(p[1]-minY)*scale-(H-2*pad-(maxY-minY)*scale)/2];
+ const pathFor=rings=>rings.map(r=>r.map((p,i)=>{const q=project(p);return(i?"L":"M")+q[0].toFixed(1)+","+q[1].toFixed(1)}).join(" ")+" Z").join(" ");
+ const seen=visitedMunicipalities();
+ let svg='<svg viewBox="0 0 '+W+' '+H+'" xmlns="http://www.w3.org/2000/svg" aria-label="Värmlands kommuner">';
+ kommuneFeatures.forEach(f=>{
+  const props=f.properties||{},name=Object.entries(props).find(([k])=>/kommunnamn/i.test(k))?.[1]||municipalities.find(n=>Object.values(props).includes(n));
+  if(!name)return;
+  const g=f.geometry;let d="";
+  if(g.type==="Polygon")d=pathFor(g.coordinates);
+  else if(g.type==="MultiPolygon")d=g.coordinates.map(pathFor).join(" ");
+  let pts=[];const gather=a=>{if(typeof a[0]==="number")pts.push(a);else a.forEach(gather)};gather(g.coordinates);
+  const center=pts.reduce((a,p)=>[a[0]+p[0]/pts.length,a[1]+p[1]/pts.length],[0,0]),q=project(center);
+  svg+='<path class="muni-shape '+(seen.includes(name)?"visited":"")+'" d="'+d+'" tabindex="0" role="button" aria-label="'+name+'" data-name="'+name+'"><title>'+name+'</title></path>';
+  svg+='<text class="muni-label" x="'+q[0]+'" y="'+q[1]+'">'+name+'</text>';
+ });
+ svg+='</svg>';host.innerHTML=svg;
+ host.querySelectorAll(".muni-shape").forEach(el=>{
+  const activate=()=>openMunicipality(el.dataset.name);
+  el.addEventListener("click",activate);
+  el.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();activate()}});
+ });
+}
 function openMunicipality(m){selectedMunicipality=m;document.getElementById("muniTitle").textContent=m;const box=document.getElementById("categories");box.innerHTML="";cats.forEach((c,i)=>{const b=document.createElement("button");b.className="category";b.innerHTML=`<span class="ico">${c.icon}</span><strong>${c.name}</strong>`;b.onclick=()=>openCategory(i);box.appendChild(b)});const count=data.visits.filter(v=>v.municipality===m&&!v.test).length;document.getElementById("muniBadge").textContent=count?"🏅 Framsteg registrerade – fortsätt samla!":"🏅 Ännu inte intjänat";show("municipalityView")}
 function openCategory(i){selectedCategory=cats[i];document.getElementById("categoryMunicipality").textContent=selectedMunicipality.toUpperCase();document.getElementById("categoryTitle").textContent=selectedCategory.name;document.getElementById("categoryDescription").textContent=selectedCategory.desc;document.getElementById("gpsStatus").textContent="";show("categoryView")}
 function addVisit(method){const key=selectedMunicipality+"|"+selectedCategory.name+"|test";if(data.visits.some(v=>v.key===key)){showToast("Testbesöket är redan registrerat i den här kategorin.");return}data.visits.unshift({key,municipality:selectedMunicipality,place:"Testbesök – upptäckarens första steg",category:selectedCategory.name,method,points:10,date:new Date().toLocaleDateString("sv-SE"),test:true});data.points+=10;save();renderJournal();renderMap();document.getElementById("gpsStatus").textContent=method==="GPS"?"GPS-testet registrerades. Detta är fortfarande ett testbesök.":"Det manuella testbesöket registrerades.";showToast("+10 testpoäng! Besöket finns i din journal.")}
