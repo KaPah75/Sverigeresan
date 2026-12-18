@@ -256,10 +256,12 @@ function drawMunicipalityMap(){
  function coordsOf(g){if(!g)return;const walk=a=>{if(typeof a[0]==="number"){all.push(a);return}a.forEach(walk)};walk(g.coordinates||[])}
  kommuneFeatures.forEach(f=>coordsOf(f.geometry));
  vanernRings.forEach(r=>r.points.forEach(p=>all.push(p)));
- const midLat=(Math.min(...all.map(p=>p[1]))+Math.max(...all.map(p=>p[1])))/2;
+ let rawMinLat=Infinity,rawMaxLat=-Infinity;
+ all.forEach(p=>{if(p[1]<rawMinLat)rawMinLat=p[1];if(p[1]>rawMaxLat)rawMaxLat=p[1];});
+ const midLat=(rawMinLat+rawMaxLat)/2;
  const lonScale=Math.cos(midLat*Math.PI/180),xy=p=>[p[0]*lonScale,p[1]];
- const projected=all.map(xy),xs=projected.map(p=>p[0]),ys=projected.map(p=>p[1]);
- const minX=Math.min(...xs),maxX=Math.max(...xs),minY=Math.min(...ys),maxY=Math.max(...ys);
+ let minX=Infinity,maxX=-Infinity,minY=Infinity,maxY=-Infinity;
+ all.forEach(p=>{const q=xy(p);if(q[0]<minX)minX=q[0];if(q[0]>maxX)maxX=q[0];if(q[1]<minY)minY=q[1];if(q[1]>maxY)maxY=q[1];});
  const W=600,H=680,pad=30,scale=Math.min((W-2*pad)/(maxX-minX),(H-2*pad)/(maxY-minY));
  const usedW=(maxX-minX)*scale,usedH=(maxY-minY)*scale;
  const offsetX=(W-usedW)/2,offsetY=(H-usedH)/2;
@@ -274,8 +276,9 @@ function drawMunicipalityMap(){
   if(g.type==="Polygon")d=pathFor(g.coordinates);
   else if(g.type==="MultiPolygon")d=g.coordinates.map(pathFor).join(" ");
   let pts=[];const gather=a=>{if(typeof a[0]==="number")pts.push(a);else a.forEach(gather)};gather(g.coordinates);
-  const bx=pts.map(p=>p[0]),by=pts.map(p=>p[1]);
-  const center=[(Math.min(...bx)+Math.max(...bx))/2,(Math.min(...by)+Math.max(...by))/2],q=project(center);
+  let bx0=Infinity,bx1=-Infinity,by0=Infinity,by1=-Infinity;
+  pts.forEach(p=>{if(p[0]<bx0)bx0=p[0];if(p[0]>bx1)bx1=p[0];if(p[1]<by0)by0=p[1];if(p[1]>by1)by1=p[1];});
+  const center=[(bx0+bx1)/2,(by0+by1)/2],q=project(center);
   svg+='<path class="muni-shape '+(seen.includes(name)?"visited":"")+'" d="'+d+'" tabindex="0" role="button" aria-label="'+name+'" data-name="'+name+'"><title>'+name+'</title></path>';
   outlines.push('<path d="'+d+'"/>');
   labels.push('<text class="muni-label" x="'+q[0].toFixed(1)+'" y="'+q[1].toFixed(1)+'">'+name+'</text>');
