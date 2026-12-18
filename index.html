@@ -233,11 +233,14 @@ function drawMunicipalityMap(){
  const host=document.getElementById("realMap"),all=[];
  function coordsOf(g){if(!g)return;const walk=a=>{if(typeof a[0]==="number"){all.push(a);return}a.forEach(walk)};walk(g.coordinates||[])}
  kommuneFeatures.forEach(f=>coordsOf(f.geometry));
- const xs=all.map(p=>p[0]),ys=all.map(p=>p[1]),minX=Math.min(...xs),maxX=Math.max(...xs),minY=Math.min(...ys),maxY=Math.max(...ys);
- const W=600,H=620,pad=30,scale=Math.min((W-2*pad)/(maxX-minX),(H-2*pad)/(maxY-minY));
+ const midLat=(Math.min(...all.map(p=>p[1]))+Math.max(...all.map(p=>p[1])))/2;
+ const lonScale=Math.cos(midLat*Math.PI/180),xy=p=>[p[0]*lonScale,p[1]];
+ const projected=all.map(xy),xs=projected.map(p=>p[0]),ys=projected.map(p=>p[1]);
+ const minX=Math.min(...xs),maxX=Math.max(...xs),minY=Math.min(...ys),maxY=Math.max(...ys);
+ const W=600,H=680,pad=30,scale=Math.min((W-2*pad)/(maxX-minX),(H-2*pad)/(maxY-minY));
  const usedW=(maxX-minX)*scale,usedH=(maxY-minY)*scale;
  const offsetX=(W-usedW)/2,offsetY=(H-usedH)/2;
- const project=p=>[offsetX+(p[0]-minX)*scale,H-offsetY-(p[1]-minY)*scale];
+ const project=p=>{const q=xy(p);return [offsetX+(q[0]-minX)*scale,H-offsetY-(q[1]-minY)*scale]};
  const pathFor=rings=>rings.map(r=>r.map((p,i)=>{const q=project(p);return(i?"L":"M")+q[0].toFixed(1)+","+q[1].toFixed(1)}).join(" ")+" Z").join(" ");
  const seen=visitedMunicipalities(),labels=[];
  let svg='<svg viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg" aria-label="Värmlands kommuner">';
