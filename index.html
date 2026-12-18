@@ -197,7 +197,7 @@ function save(){localStorage.setItem(storageKey,JSON.stringify(data));renderStat
 function showToast(msg){const t=document.getElementById("toast");t.textContent=msg;t.style.display="block";setTimeout(()=>t.style.display="none",2600)}
 function show(view){["mapView","municipalityView","categoryView","journalView","aboutView"].forEach(x=>document.getElementById(x).classList.add("hidden"));document.getElementById(view).classList.remove("hidden");document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("active",(view==="mapView"&&b.dataset.tab==="map")||(view==="journalView"&&b.dataset.tab==="journal")||(view==="aboutView"&&b.dataset.tab==="about")));window.scrollTo(0,0)}
 function visitedMunicipalities(){return [...new Set(data.visits.map(v=>v.municipality))]}
-let kommuneFeatures=[];let vanernFeatures=[];
+let kommuneFeatures=[];let vanernRings=[];
 function renderMap(){renderRealMap();renderStats()}
 async function renderRealMap(){
  const host=document.getElementById("realMap"); if(!host)return;
@@ -222,14 +222,34 @@ async function renderRealMap(){
   if(!features.length && gj.features){features=gj.features.filter(ft=>municipalities.some(n=>Object.values(ft.properties||{}).includes(n)));}
   if(features.length!==16) throw Error("Karttjänsten gav inte alla 16 Värmlandskommuner ("+features.length+" hittades).");
   kommuneFeatures=features;
-  vanernFeatures=[];
+  vanernRings=[];
   try{
-   const waterUrl="https://karta.kalix.se/arcgis/rest/services/Myndighetsdata/Underlagsdata_myndigheter_webb_extern/MapServer/137/query?where=VYNAMN%3D%27V%C3%A4nern%27&outFields=VYNAMN&returnGeometry=true&outSR=4326&f=geojson";
-   const water=await fetch(waterUrl).then(r=>{if(!r.ok)throw Error("SMHI:s vattenpolygon kunde inte hämtas");return r.json()});
-   if(water.error)throw Error(water.error.message||"Fel från vattentjänsten");
-   vanernFeatures=water.features||[];
-   if(!vanernFeatures.length)throw Error("Ingen vattenpolygon för Vänern hittades");
-  }catch(waterError){console.warn("Vänerns vattenlager kunde inte hämtas:",waterError);}
+   const query="[out:json][timeout:25];relation(1239458);out body geom;";
+   const url="https://overpass-api.de/api/interpreter?data="+encodeURIComponent(query);
+   const osm=await fetch(url).then(r=>{if(!r.ok)throw Error("OpenStreetMap svarade inte");return r.json()});
+   const rel=(osm.elements||[]).find(e=>e.type==="relation"&&e.id===1239458);
+   if(!rel)throw Error("Vänerns sjörelation hittades inte");
+   const segments=(rel.members||[]).filter(m=>m.type==="way"&&m.geometry&&m.geometry.length>1);
+   const pending=segments.map(m=>({role:m.role,points:m.geometry.map(p=>[p.lon,p.lat])}));
+   const same=(a,b)=>Math.abs(a[0]-b[0])<1e-7&&Math.abs(a[1]-b[1])<1e-7;
+   while(pending.length){
+    const first=pending.shift(),ring=first.points.slice();
+    let joined=true,guard=0;
+    while(joined&&!same(ring[0],ring[ring.length-1])&&guard++<segments.length+2){
+     joined=false;
+     for(let i=0;i<pending.length;i++){
+      const seg=pending[i];
+      if(seg.role!==first.role)continue;
+      if(same(ring[ring.length-1],seg.points[0])){ring.push(...seg.points.slice(1));pending.splice(i,1);joined=true;break;}
+      if(same(ring[ring.length-1],seg.points[seg.points.length-1])){ring.push(...seg.points.slice(0,-1).reverse());pending.splice(i,1);joined=true;break;}
+      if(same(ring[0],seg.points[seg.points.length-1])){ring.unshift(...seg.points.slice(0,-1));pending.splice(i,1);joined=true;break;}
+      if(same(ring[0],seg.points[0])){ring.unshift(...seg.points.slice(1).reverse());pending.splice(i,1);joined=true;break;}
+     }
+    }
+    if(ring.length>3&&same(ring[0],ring[ring.length-1]))vanernRings.push({role:first.role,points:ring});
+   }
+   if(!vanernRings.length)throw Error("Kunde inte sammanfoga Vänerns strandlinje");
+  }catch(waterError){console.warn("Vänerns strandlinje kunde inte hämtas:",waterError);}
   drawMunicipalityMap();
   document.getElementById("mapStatus").textContent="16 kommungränser inlästa. Tryck på en kommun för att öppna dess journal.";
  }catch(err){
@@ -241,6 +261,7 @@ function drawMunicipalityMap(){
  const host=document.getElementById("realMap"),all=[];
  function coordsOf(g){if(!g)return;const walk=a=>{if(typeof a[0]==="number"){all.push(a);return}a.forEach(walk)};walk(g.coordinates||[])}
  kommuneFeatures.forEach(f=>coordsOf(f.geometry));
+ vanernRings.forEach(r=>r.points.forEach(p=>all.push(p)));
  const midLat=(Math.min(...all.map(p=>p[1]))+Math.max(...all.map(p=>p[1])))/2;
  const lonScale=Math.cos(midLat*Math.PI/180),xy=p=>[p[0]*lonScale,p[1]];
  const projected=all.map(xy),xs=projected.map(p=>p[0]),ys=projected.map(p=>p[1]);
@@ -250,7 +271,7 @@ function drawMunicipalityMap(){
  const offsetX=(W-usedW)/2,offsetY=(H-usedH)/2;
  const project=p=>{const q=xy(p);return [offsetX+(q[0]-minX)*scale,H-offsetY-(q[1]-minY)*scale]};
  const pathFor=rings=>rings.map(r=>r.map((p,i)=>{const q=project(p);return(i?"L":"M")+q[0].toFixed(1)+","+q[1].toFixed(1)}).join(" ")+" Z").join(" ");
- const seen=visitedMunicipalities(),labels=[];
+ const seen=visitedMunicipalities(),labels=[],outlines=[];
  let svg='<svg viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg" aria-label="Värmlands kommuner">';
  kommuneFeatures.forEach(f=>{
   const props=f.properties||{},name=Object.entries(props).find(([k])=>/kommunnamn/i.test(k))?.[1]||municipalities.find(n=>Object.values(props).includes(n));
@@ -262,16 +283,13 @@ function drawMunicipalityMap(){
   const bx=pts.map(p=>p[0]),by=pts.map(p=>p[1]);
   const center=[(Math.min(...bx)+Math.max(...bx))/2,(Math.min(...by)+Math.max(...by))/2],q=project(center);
   svg+='<path class="muni-shape '+(seen.includes(name)?"visited":"")+'" d="'+d+'" tabindex="0" role="button" aria-label="'+name+'" data-name="'+name+'"><title>'+name+'</title></path>';
+  outlines.push('<path d="'+d+'"/>');
   labels.push('<text class="muni-label" x="'+q[0].toFixed(1)+'" y="'+q[1].toFixed(1)+'">'+name+'</text>');
  });
- if(vanernFeatures.length){
-  const waterPaths=[];
-  vanernFeatures.forEach(f=>{
-   const g=f.geometry;if(!g)return;
-   if(g.type==="Polygon")waterPaths.push(pathFor(g.coordinates));
-   else if(g.type==="MultiPolygon")g.coordinates.forEach(poly=>waterPaths.push(pathFor(poly)));
-  });
-  if(waterPaths.length)svg+='<g class="vanern-water" pointer-events="none"><path d="'+waterPaths.join(" ")+'" fill="#a9c6c5" stroke="#799f9e" stroke-width="1.1" fill-rule="evenodd" vector-effect="non-scaling-stroke"/></g>';
+ if(vanernRings.length){
+  const waterPaths=vanernRings.map(r=>pathFor([r.points]));
+  svg+='<g class="vanern-water" pointer-events="none"><path d="'+waterPaths.join(" ")+'" fill="#a9c6c5" stroke="#799f9e" stroke-width="1.1" fill-rule="evenodd" vector-effect="non-scaling-stroke"/></g>';
+  svg+='<g fill="none" stroke="#8b7049" stroke-width="1.35" vector-effect="non-scaling-stroke" pointer-events="none">'+outlines.join("")+'</g>';
  }
  svg+='<g class="map-label-layer" aria-hidden="true">'+labels.join("")+'</g></svg>';host.innerHTML=svg;
  host.querySelectorAll(".muni-shape").forEach(el=>{
