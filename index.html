@@ -28,7 +28,7 @@ p{line-height:1.45;margin:7px 0;color:#574936}
 .mapbox:before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(35deg,transparent 0 22px,#8d805a13 23px 24px)}
 .maptitle{text-align:center;font:11px Arial,sans-serif;letter-spacing:2px;color:#62543c;margin-bottom:10px;position:relative}
 .real-map{position:relative;min-height:290px;background:linear-gradient(145deg,#d9c99e,#c9b786);border:1px solid #9a7a4c;border-radius:5px;overflow:hidden}
-.real-map svg{display:block;width:100%;height:auto;max-height:520px;touch-action:manipulation}
+.real-map svg{display:block;width:100%;height:auto;max-height:none;overflow:visible;touch-action:manipulation}
 .real-map .muni-shape{fill:#e9d8b4;stroke:#8b7049;stroke-width:1.35;vector-effect:non-scaling-stroke;cursor:pointer;transition:fill .15s}
 .real-map .muni-shape:focus,.real-map .muni-shape:hover{fill:#d1b77f;outline:none}
 .real-map .muni-shape.visited{fill:#aab18b;stroke:#526344}
@@ -234,11 +234,13 @@ function drawMunicipalityMap(){
  function coordsOf(g){if(!g)return;const walk=a=>{if(typeof a[0]==="number"){all.push(a);return}a.forEach(walk)};walk(g.coordinates||[])}
  kommuneFeatures.forEach(f=>coordsOf(f.geometry));
  const xs=all.map(p=>p[0]),ys=all.map(p=>p[1]),minX=Math.min(...xs),maxX=Math.max(...xs),minY=Math.min(...ys),maxY=Math.max(...ys);
- const W=600,H=620,pad=24,scale=Math.min((W-2*pad)/(maxX-minX),(H-2*pad)/(maxY-minY));
- const project=p=>[pad+(p[0]-minX)*scale,H-pad-(p[1]-minY)*scale-(H-2*pad-(maxY-minY)*scale)/2];
+ const W=600,H=620,pad=30,scale=Math.min((W-2*pad)/(maxX-minX),(H-2*pad)/(maxY-minY));
+ const usedW=(maxX-minX)*scale,usedH=(maxY-minY)*scale;
+ const offsetX=(W-usedW)/2,offsetY=(H-usedH)/2;
+ const project=p=>[offsetX+(p[0]-minX)*scale,H-offsetY-(p[1]-minY)*scale];
  const pathFor=rings=>rings.map(r=>r.map((p,i)=>{const q=project(p);return(i?"L":"M")+q[0].toFixed(1)+","+q[1].toFixed(1)}).join(" ")+" Z").join(" ");
- const seen=visitedMunicipalities();
- let svg='<svg viewBox="0 0 '+W+' '+H+'" xmlns="http://www.w3.org/2000/svg" aria-label="Värmlands kommuner">';
+ const seen=visitedMunicipalities(),labels=[];
+ let svg='<svg viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg" aria-label="Värmlands kommuner">';
  kommuneFeatures.forEach(f=>{
   const props=f.properties||{},name=Object.entries(props).find(([k])=>/kommunnamn/i.test(k))?.[1]||municipalities.find(n=>Object.values(props).includes(n));
   if(!name)return;
@@ -246,11 +248,12 @@ function drawMunicipalityMap(){
   if(g.type==="Polygon")d=pathFor(g.coordinates);
   else if(g.type==="MultiPolygon")d=g.coordinates.map(pathFor).join(" ");
   let pts=[];const gather=a=>{if(typeof a[0]==="number")pts.push(a);else a.forEach(gather)};gather(g.coordinates);
-  const center=pts.reduce((a,p)=>[a[0]+p[0]/pts.length,a[1]+p[1]/pts.length],[0,0]),q=project(center);
+  const bx=pts.map(p=>p[0]),by=pts.map(p=>p[1]);
+  const center=[(Math.min(...bx)+Math.max(...bx))/2,(Math.min(...by)+Math.max(...by))/2],q=project(center);
   svg+='<path class="muni-shape '+(seen.includes(name)?"visited":"")+'" d="'+d+'" tabindex="0" role="button" aria-label="'+name+'" data-name="'+name+'"><title>'+name+'</title></path>';
-  svg+='<text class="muni-label" x="'+q[0]+'" y="'+q[1]+'">'+name+'</text>';
+  labels.push('<text class="muni-label" x="'+q[0].toFixed(1)+'" y="'+q[1].toFixed(1)+'">'+name+'</text>');
  });
- svg+='</svg>';host.innerHTML=svg;
+ svg+='<g class="map-label-layer" aria-hidden="true">'+labels.join("")+'</g></svg>';host.innerHTML=svg;
  host.querySelectorAll(".muni-shape").forEach(el=>{
   const activate=()=>openMunicipality(el.dataset.name);
   el.addEventListener("click",activate);
