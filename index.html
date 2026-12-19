@@ -203,6 +203,12 @@ footer{text-align:center;padding:15px;color:#d9c49d;background:#302319;font:11px
     <button class="action secondary" id="resetData" style="margin-top:10px">Nollställ testdata</button>
   </div>
 </section>
+<section id="tripDetailView" class="hidden">
+  <div class="panel">
+    <button class="action secondary" id="backToDiary" type="button">← Tillbaka till resedagboken</button>
+    <div id="tripPageContent" style="margin-top:16px"></div>
+  </div>
+</section>
 <section id="aboutView" class="hidden">
   <div class="panel">
     <h2>Om Sverigeresan</h2>
@@ -263,7 +269,7 @@ function deletePlacePhoto(id){return photoTransaction("readwrite",store=>store.d
 function compressPhoto(file){return new Promise((resolve,reject)=>{const url=URL.createObjectURL(file);const img=new Image();img.onload=()=>{const scale=Math.min(1,1400/Math.max(img.naturalWidth,img.naturalHeight));const canvas=document.createElement("canvas");canvas.width=Math.max(1,Math.round(img.naturalWidth*scale));canvas.height=Math.max(1,Math.round(img.naturalHeight*scale));const ctx=canvas.getContext("2d");ctx.drawImage(img,0,0,canvas.width,canvas.height);URL.revokeObjectURL(url);canvas.toBlob(blob=>blob?resolve(blob):reject(Error("Bilden kunde inte bearbetas.")),"image/jpeg",.78)};img.onerror=()=>{URL.revokeObjectURL(url);reject(Error("Bilden kunde inte läsas."))};img.src=url})}
 function renderPhotoGrid(host,key,allowDelete){host.innerHTML="";getPlacePhotos(key).then(photos=>{host.innerHTML="";photos.forEach(photo=>{const wrap=document.createElement("div");wrap.className="memory-photo-wrap";const img=document.createElement("img");img.className="memory-photo";img.src=URL.createObjectURL(photo.blob);img.alt="Eget foto från "+photo.place;img.loading="lazy";wrap.appendChild(img);if(allowDelete){const remove=document.createElement("button");remove.type="button";remove.className="memory-photo-remove";remove.textContent="×";remove.setAttribute("aria-label","Ta bort foto");remove.onclick=e=>{e.stopPropagation();if(confirm("Vill du ta bort det här fotot?"))deletePlacePhoto(photo.id).then(()=>renderPhotoGrid(host,key,allowDelete)).catch(()=>showToast("Kunde inte ta bort fotot."))};wrap.appendChild(remove)}host.appendChild(wrap)})}).catch(()=>{host.textContent="Kunde inte läsa sparade foton."})}
 function showToast(msg){const t=document.getElementById("toast");t.textContent=msg;t.style.display="block";setTimeout(()=>t.style.display="none",2600)}
-function show(view){["mapView","municipalityView","categoryView","journalView","aboutView"].forEach(x=>document.getElementById(x).classList.add("hidden"));document.getElementById(view).classList.remove("hidden");document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("active",(view==="mapView"&&b.dataset.tab==="map")||(view==="journalView"&&b.dataset.tab==="journal")||(view==="aboutView"&&b.dataset.tab==="about")));window.scrollTo(0,0);const vp=document.querySelector('meta[name="viewport"]');if(vp){vp.setAttribute("content","width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover");requestAnimationFrame(()=>requestAnimationFrame(()=>{vp.setAttribute("content","width=device-width, initial-scale=1, viewport-fit=cover");window.scrollTo(0,0)}))}}
+function show(view){["mapView","municipalityView","categoryView","journalView","tripDetailView","aboutView"].forEach(x=>document.getElementById(x).classList.add("hidden"));document.getElementById(view).classList.remove("hidden");document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("active",(view==="mapView"&&b.dataset.tab==="map")||(view==="journalView"&&b.dataset.tab==="journal")||(view==="aboutView"&&b.dataset.tab==="about")));window.scrollTo(0,0);const vp=document.querySelector('meta[name="viewport"]');if(vp){vp.setAttribute("content","width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover");requestAnimationFrame(()=>requestAnimationFrame(()=>{vp.setAttribute("content","width=device-width, initial-scale=1, viewport-fit=cover");window.scrollTo(0,0)}))}}
 function visitedMunicipalities(){return [...new Set(data.visits.map(v=>v.municipality))]}
 let kommuneFeatures=[];let vanernRings=[];
 function renderMap(){renderRealMap();renderStats()}
@@ -375,6 +381,26 @@ function renderMemoryLog(){const host=document.getElementById("memoryLog");if(!h
 function parseJournalDate(value){if(!value)return 0;const parts=String(value).split("-");if(parts.length===3&&parts[0].length===4)return new Date(Number(parts[0]),Number(parts[1])-1,Number(parts[2])).getTime();const t=Date.parse(value);return Number.isFinite(t)?t:0}
 function renderTimeline(){const host=document.getElementById("journalTimeline");if(!host)return;host.className="";host.innerHTML="";const entries=new Map();(data.visits||[]).forEach(v=>{const key=placeMemoryKey(v.municipality,v.category,v.place);let item=entries.get(key);if(!item){item={key,place:v.place,municipality:v.municipality,category:v.category,visits:[],note:null,date:v.date||""};entries.set(key,item)}item.visits.push(v);if(parseJournalDate(v.date)>parseJournalDate(item.date))item.date=v.date});Object.values(data.notes||{}).forEach(n=>{if(!n)return;const key=placeMemoryKey(n.municipality,n.category,n.place);let item=entries.get(key);if(!item){item={key,place:n.place,municipality:n.municipality,category:n.category,visits:[],note:null,date:n.updated||""};entries.set(key,item)}item.note=n;if(parseJournalDate(n.updated)>parseJournalDate(item.date))item.date=n.updated});openPhotoDB().then(db=>new Promise((resolve,reject)=>{const req=db.transaction("photos","readonly").objectStore("photos").getAll();req.onsuccess=()=>resolve(req.result||[]);req.onerror=()=>reject(req.error)})).then(photos=>{photos.forEach(photo=>{if(photo.tripId)return;let item=entries.get(photo.placeKey);if(!item){const bits=String(photo.placeKey||"").split("|");item={key:photo.placeKey,place:photo.place||bits[2]||"Platsminne",municipality:photo.municipality||bits[0]||"",category:photo.category||bits[1]||"",visits:[],note:null,date:""};entries.set(photo.placeKey,item)}if(!item.photos)item.photos=[];item.photos.push(photo)});const list=[...entries.values()].sort((a,b)=>parseJournalDate(b.date)-parseJournalDate(a.date));if(!list.length){host.className="empty";host.textContent="Din tidslinje väntar på ditt första äventyr. Besök, skriv en anteckning eller lägg till ett foto!";return}list.forEach(entry=>{const card=document.createElement("article");card.className="timeline-card";const date=document.createElement("div");date.className="timeline-date";date.textContent=entry.date?"✦ "+entry.date:"✦ Datum saknas";const title=document.createElement("h4");title.className="timeline-title";title.textContent=entry.place;const meta=document.createElement("div");meta.className="timeline-meta";meta.textContent=[entry.municipality,entry.category].filter(Boolean).join(" · ");card.append(date,title,meta);if(entry.visits.length){const tag=document.createElement("div");tag.className="timeline-tag";tag.textContent="📍 "+entry.visits.length+" registrerat besök"+(entry.visits.length===1?"":"");card.appendChild(tag)}if(entry.note&&entry.note.text){const note=document.createElement("p");note.className="timeline-note";note.textContent=entry.note.text;card.appendChild(note)}const gallery=document.createElement("div");gallery.className="memory-photo-grid";card.appendChild(gallery);(entry.photos||[]).sort((a,b)=>a.created-b.created).forEach(photo=>{const img=document.createElement("img");img.className="memory-photo";img.src=URL.createObjectURL(photo.blob);img.alt="Foto från "+entry.place;img.loading="lazy";gallery.appendChild(img)});host.appendChild(card)})}).catch(()=>{host.className="empty";host.textContent="Kunde inte läsa tidslinjens fotografier. Dina anteckningar och besök finns kvar sparade."})}
 function normaliseDiaryDate(value){if(!value)return "";const text=String(value);if(/^\d{4}-\d{2}-\d{2}$/.test(text))return text;const parsed=parseJournalDate(text);if(!parsed)return text;const d=new Date(parsed);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+let selectedTripId=null;
+function openTripPage(id){selectedTripId=id;renderTripPage();show("tripDetailView")}
+function renderTripPage(){
+ const host=document.getElementById("tripPageContent");if(!host)return;host.innerHTML="";
+ const trip=(data.trips||[]).find(t=>t.id===selectedTripId);if(!trip){host.textContent="Det här dagboksinlägget finns inte längre.";return}
+ const date=document.createElement("div");date.className="timeline-date";date.textContent="✦ "+(trip.date||"Datum saknas");
+ const title=document.createElement("h2");title.className="timeline-title";title.textContent=trip.title||"Min utflyktsdag";
+ const meta=document.createElement("div");meta.className="timeline-meta";meta.textContent=trip.location||"Plats ej angiven";
+ const body=document.createElement("p");body.className="timeline-note";body.style.whiteSpace="pre-wrap";body.textContent=trip.text||"Inga anteckningar.";
+ host.append(date,title,meta,body);
+ const visits=(data.visits||[]).filter(v=>normaliseDiaryDate(v.date)===normaliseDiaryDate(trip.date));
+ const section=document.createElement("section");section.style.cssText="margin:18px 0;padding:14px;background:#efe0bd;border:1px solid #b99a68;border-radius:6px";
+ const heading=document.createElement("h3");heading.textContent="📍 Besök registrerade den här dagen";section.appendChild(heading);
+ if(visits.length){visits.forEach(v=>{const row=document.createElement("div");row.style.cssText="padding:8px 0;border-bottom:1px solid #d5bd91";const name=document.createElement("strong");name.textContent=v.place||"Registrerat besök";const info=document.createElement("div");info.className="small";info.textContent=[v.municipality,v.category,v.method==="GPS"?"GPS-test":v.test?"Testbesök":"Besök"].filter(Boolean).join(" · ");row.append(name,info);section.appendChild(row)})}
+ else{const none=document.createElement("p");none.className="small";none.textContent="Inga besök är registrerade på det här datumet ännu. Registrera ett besök samma dag så dyker det upp här.";section.appendChild(none)}
+ host.appendChild(section);
+ const photoHeading=document.createElement("h3");photoHeading.textContent="📷 Fotografier från dagen";host.appendChild(photoHeading);
+ const gallery=document.createElement("div");gallery.className="memory-photo-grid";host.appendChild(gallery);
+ openPhotoDB().then(db=>new Promise((resolve,reject)=>{const req=db.transaction("photos","readonly").objectStore("photos").getAll();req.onsuccess=()=>resolve((req.result||[]).filter(p=>p.tripId===trip.id));req.onerror=()=>reject(req.error)})).then(photos=>{if(!photos.length){gallery.textContent="Inga fotografier har lagts till.";return}photos.forEach(photo=>{const img=document.createElement("img");img.className="memory-photo";img.src=URL.createObjectURL(photo.blob);img.alt="Fotografi från "+(trip.title||"utflykten");gallery.appendChild(img)})}).catch(()=>{gallery.textContent="Kunde inte läsa fotografierna."});
+}
 function renderTripDiary(){
  const host=document.getElementById("tripEntries");if(!host)return;host.innerHTML="";
  const trips=Array.isArray(data.trips)?[...data.trips]:[];
@@ -382,22 +408,13 @@ function renderTripDiary(){
  if(!trips.length){host.className="empty";host.textContent="Din resedagbok väntar på den första utflykten. Skriv några rader och skapa ditt första kapitel!";return}
  host.className="";
  trips.forEach(trip=>{
-  const card=document.createElement("article");card.className="timeline-card";
+  const card=document.createElement("article");card.className="timeline-card";card.style.cursor="pointer";
   const date=document.createElement("div");date.className="timeline-date";date.textContent="✦ "+(trip.date||"Datum saknas");
-  const title=document.createElement("h4");title.className="timeline-title";title.textContent=trip.title||"En utflyktsdag";
+  const title=document.createElement("h3");title.className="timeline-title";title.textContent=trip.title||"En utflyktsdag";
   const meta=document.createElement("div");meta.className="timeline-meta";meta.textContent=trip.location||"Plats ej angiven";
-  const body=document.createElement("p");body.className="timeline-note";body.textContent=trip.text||"Inga anteckningar.";
   const sameDay=(data.visits||[]).filter(v=>normaliseDiaryDate(v.date)===normaliseDiaryDate(trip.date));
-  const visitSection=document.createElement("div");visitSection.style.cssText="margin:10px 0;padding:10px;background:#efe0bd;border:1px solid #c5aa7b;border-radius:5px";
-  const visitHeading=document.createElement("div");visitHeading.style.cssText="font:12px Arial,sans-serif;color:#765a34;margin-bottom:6px";visitHeading.textContent="📍 Platser registrerade samma dag";visitSection.appendChild(visitHeading);
-  if(sameDay.length){sameDay.forEach(v=>{const line=document.createElement("div");line.style.cssText="font:13px Georgia,serif;color:#443321;padding:3px 0";line.textContent="✦ "+(v.place||"Besök")+(v.municipality?" · "+v.municipality:"")+(v.category?" · "+v.category:"")+(v.test?" (testbesök)":"");visitSection.appendChild(line)})}
-  else{const none=document.createElement("div");none.className="small";none.textContent="Inga platsbesök är registrerade på det här datumet ännu. När du registrerar ett besök samma dag visas det automatiskt här.";visitSection.appendChild(none)}
-  const del=document.createElement("button");del.type="button";del.className="action secondary";del.textContent="Radera inlägget";del.style.marginTop="8px";
-  del.onclick=async()=>{if(!confirm("Vill du radera det här dagboksinlägget och dess fotografier?"))return;data.trips=data.trips.filter(t=>t.id!==trip.id);if(!save())return;try{const db=await openPhotoDB();await new Promise((resolve,reject)=>{const tx=db.transaction("photos","readwrite"),store=tx.objectStore("photos"),req=store.getAll();req.onsuccess=()=>{(req.result||[]).filter(p=>p.tripId===trip.id).forEach(p=>store.delete(p.id))};tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error)})}catch(e){}renderTripDiary();showToast("Dagboksinlägget har raderats.")};
-  card.append(date,title,meta,body,visitSection);
-  const gallery=document.createElement("div");gallery.className="memory-photo-grid";card.appendChild(gallery);
-  openPhotoDB().then(db=>new Promise((resolve,reject)=>{const req=db.transaction("photos","readonly").objectStore("photos").getAll();req.onsuccess=()=>resolve((req.result||[]).filter(p=>p.tripId===trip.id));req.onerror=()=>reject(req.error)})).then(photos=>photos.forEach(photo=>{const img=document.createElement("img");img.className="memory-photo";img.src=URL.createObjectURL(photo.blob);img.alt="Fotografi från "+(trip.title||"utflykten");gallery.appendChild(img)})).catch(()=>{});
-  card.appendChild(del);host.appendChild(card);
+  const summary=document.createElement("p");summary.className="small";summary.textContent=(sameDay.length? "📍 "+sameDay.length+" registrerat besök"+(sameDay.length===1?"":""):"Inga registrerade besök ännu")+" · Öppna dagbokssidan →";
+  card.append(date,title,meta,summary);card.onclick=()=>openTripPage(trip.id);host.appendChild(card);
  });
 }
 async function saveTripEntry(){
@@ -413,10 +430,11 @@ async function saveTripEntry(){
  if(!status.textContent.startsWith("Texten är sparad"))status.textContent="✓ Utflykten är sparad"+(saved?" tillsammans med "+saved+" foto(n).":".");
  button.disabled=false;renderTripDiary();
 }
-function renderJournal(){renderStats();renderTripDiary();renderTimeline()}
+function renderJournal(){renderStats();renderTripDiary();renderTimeline();if(selectedTripId&& !document.getElementById("tripDetailView").classList.contains("hidden"))renderTripPage()}
 function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>show(b.dataset.tab==="map"?"mapView":b.dataset.tab==="journal"?"journalView":"aboutView"));
 document.getElementById("backToMap").onclick=()=>show("mapView");
+document.getElementById("backToDiary").onclick=()=>show("journalView");
 document.getElementById("backToMunicipality").onclick=()=>show("municipalityView");
 document.getElementById("manualTest").onclick=()=>addVisit("Manuell");
 document.getElementById("gpsTest").onclick=()=>{
