@@ -57,7 +57,7 @@ button{cursor:pointer}
 .badgeitem{text-align:center;border:1px dashed #aa8b5a;border-radius:6px;padding:10px 4px;background:#e8d8b8}
 .badgeitem .medal{font-size:27px}
 .badgeitem span{display:block;font-size:12px}
-.empty{text-align:center;padding:18px 10px;color:#796957;font-style:italic}
+.journal-book-home{position:relative;margin:18px auto 8px;max-width:350px;padding:12px 34px 18px 12px}.leather-book{position:relative;min-height:270px;padding:37px 20px 24px 38px;overflow:hidden;border:3px solid #6f4726;border-radius:8px 13px 13px 8px;background:radial-gradient(ellipse at 68% 28%,#93613b 0%,#704426 42%,#4a2d20 100%);box-shadow:inset 5px 0 8px #2b1a13,inset 0 0 0 3px #b58b51,inset 0 0 0 7px #51311f,5px 8px 12px #2d201b66;color:#e5c88c;text-align:center}.leather-book:before{content:"";position:absolute;inset:15px 13px 15px 24px;border:1px solid #c09a5e;border-radius:4px;box-shadow:inset 0 0 0 3px #593820,inset 0 0 0 4px #a77a43;opacity:.9;pointer-events:none}.book-spine{position:absolute;left:9px;top:0;bottom:0;width:17px;background:linear-gradient(90deg,#2c1a13,#93603a 45%,#3b2419);border-right:1px solid #c09a5e;box-shadow:2px 0 4px #20140e}.book-emblem{position:relative;font-size:43px;line-height:1.2;color:#d9b66f;text-shadow:0 2px 3px #25160f}.book-title{position:relative;margin-top:12px;font:bold 26px/1.18 Georgia,serif;letter-spacing:2px;color:#edcf91;text-shadow:0 2px 2px #24150e}.book-subtitle{position:relative;margin-top:12px;font:9px Arial,sans-serif;letter-spacing:1.8px;color:#d2b27a}.book-ornament{position:relative;margin-top:20px;font-size:22px;color:#c59b5b}.book-rivets{position:absolute;right:13px;bottom:13px;color:#c9a25f;font-size:12px}.book-corners{position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle at 18px 18px,#d1ad6b 0 3px,transparent 4px),radial-gradient(circle at calc(100% - 18px) 18px,#d1ad6b 0 3px,transparent 4px),radial-gradient(circle at 18px calc(100% - 18px),#d1ad6b 0 3px,transparent 4px),radial-gradient(circle at calc(100% - 18px) calc(100% - 18px),#d1ad6b 0 3px,transparent 4px)}.journal-tabs{position:absolute;right:0;top:37px;display:flex;flex-direction:column;gap:12px;align-items:flex-end}.journal-tab{width:112px;min-height:53px;padding:7px 8px 7px 13px;text-align:left;border:1px solid #a17b49;border-left:0;border-radius:0 7px 7px 0;box-shadow:3px 3px 5px #34231655;font:12px Georgia,serif;color:#3e2b1a}.journal-tab span{display:block;font-size:18px;margin-bottom:2px}.journal-tab b{float:right;font:10px Arial,sans-serif;background:#6c4a2c;color:#f5e4c2;border-radius:10px;padding:2px 6px}.tab-new{background:linear-gradient(90deg,#d9bd83,#f1dfb8)}.tab-list{background:linear-gradient(90deg,#b8b18a,#e1d7ad)}.journal-hint{text-align:center;margin:14px 0 0;color:#786344}.trip-adventure-timeline{position:relative;margin:8px 0 4px;padding-left:9px;border-left:2px solid #aa8752}.trip-adventure-timeline .timeline-card{margin:10px 0 12px}.empty{text-align:center;padding:18px 10px;color:#796957;font-style:italic}
 .place-card{display:block;width:100%;text-align:left;position:relative;margin:0 0 12px;padding:13px 13px 12px;background:linear-gradient(145deg,#f6e9c9 0%,#ead6ad 58%,#dfc79a 100%);border:1px solid #9d7947;border-radius:4px 8px 5px 7px;box-shadow:0 3px 7px #4a321d35,inset 0 0 18px #fff4d0; color:var(--ink);font-family:Georgia,'Times New Roman',serif;overflow:hidden;cursor:pointer}
 .place-card:before{content:"";position:absolute;inset:5px;border:1px solid #b89a6b;opacity:.65;pointer-events:none}
 .place-card:after{content:"";position:absolute;left:0;top:0;width:100%;height:4px;background:linear-gradient(90deg,#9a7543,#d6b77d,#9a7543);opacity:.7}
@@ -158,57 +158,17 @@ footer{text-align:center;padding:15px;color:#d9c49d;background:#302319;font:11px
     </div>
   </div>
 </section>
-<section id="journalView" class="hidden">
-  <div class="panel">
-    <div class="compass">✥</div>
-    <h2 style="text-align:center">Min upptäckarjournal</h2>
-    <p style="text-align:center">Varje besök blir en sida i din egen berättelse.</p>
-    <div class="stats">
-      <div class="stat"><b id="jPoints">0</b><span>Poäng</span></div>
-      <div class="stat"><b id="jPlaces">0</b><span>Besök</span></div>
-      <div class="stat"><b id="jMuni">0/16</b><span>Kommuner</span></div>
-    </div>
-    <hr>
-    <h3>Insamlade märken</h3>
-    <div class="badges" id="badgeShelf">
-      <div class="badgeitem"><div class="medal">🧭</div><span>Första steget</span></div>
-      <div class="badgeitem"><div class="medal">🏅</div><span>Kommunjägare</span></div>
-      <div class="badgeitem"><div class="medal">🏔️</div><span>Bergsbestigare</span></div>
-    </div>
-    <hr>
-    <hr>
-    <hr>
-    <h3>📖 Min resedagbok</h3>
-    <p class="small">Skriv om en hel utflyktsdag – vart du åkte, vad du upplevde och vilka minnen du vill spara.</p>
-    <div class="memory-box" id="tripDiaryForm">
-      <label for="tripTitle">Rubrik för dagen</label>
-      <input id="tripTitle" type="text" maxlength="100" placeholder="Till exempel En dag på Hammarö">
-      <label for="tripDate" style="margin-top:9px">Datum</label>
-      <input id="tripDate" type="date">
-      <label for="tripLocation" style="margin-top:9px">Var var du?</label>
-      <input id="tripLocation" type="text" maxlength="120" placeholder="Plats, kommun eller område">
-      <label for="tripText" style="margin-top:9px">Berätta om utflykten</label>
-      <textarea id="tripText" maxlength="10000" placeholder="Vad gjorde du? Vad var roligast? Vilka var med? Skriv precis så mycket du vill…"></textarea>
-      <label for="tripPhotos" style="margin-top:9px">📷 Lägg till fotografier</label>
-      <input id="tripPhotos" class="memory-photo-input" type="file" accept="image/*" multiple>
-      <div class="small">Bilderna sparas i den här telefonens webbläsare, precis som platsfotografierna.</div>
-      <button class="action" id="saveTrip" type="button" style="margin-top:10px">Spara dagboksinlägg</button>
-      <div id="tripStatus" class="memory-status" aria-live="polite"></div>
-    </div>
-    <div id="tripEntries"><div class="empty">Din resedagbok väntar på den första utflykten.</div></div>
-    <hr>
-    <h3>Min äventyrstidslinje</h3>
-    <p class="small">Här samlas dina besök, anteckningar och fotografier i datumordning. Varje plats blir ett eget minneskort.</p>
-    <div id="journalTimeline" class="empty">Din tidslinje väntar på ditt första äventyr.</div>
-    <button class="action secondary" id="resetData" style="margin-top:10px">Nollställ testdata</button>
-  </div>
-</section>
-<section id="tripDetailView" class="hidden">
-  <div class="panel">
-    <button class="action secondary" id="backToDiary" type="button">← Tillbaka till resedagboken</button>
-    <div id="tripPageContent" style="margin-top:16px"></div>
-  </div>
-</section>
+<section id="journalView" class="hidden"><div class="panel">
+<div class="compass">✥</div><h2 style="text-align:center">Min upptäckarjournal</h2><p style="text-align:center">Din personliga bok över resor, platser och minnen.</p>
+<div class="stats"><div class="stat"><b id="jPoints">0</b><span>Poäng</span></div><div class="stat"><b id="jPlaces">0</b><span>Besök</span></div><div class="stat"><b id="jMuni">0/16</b><span>Kommuner</span></div></div>
+<div id="journalHome" class="journal-book-home"><div class="leather-book" aria-label="Illustration av en gammal läderinbunden upptäckarbok"><div class="book-spine"></div><div class="book-corners"></div><div class="book-emblem">✥</div><div class="book-title">MINA<br>UPPTÄCKTER</div><div class="book-subtitle">RESOR · PLATSER · MINNEN</div><div class="book-ornament">❧ &nbsp; ✦ &nbsp; ❧</div><div class="book-rivets">◆</div></div>
+<div class="journal-tabs"><button class="journal-tab tab-new" id="newTripTab" type="button"><span>✒</span> Nytt inlägg</button><button class="journal-tab tab-list" id="myTripsTab" type="button"><span>📜</span> Mina inlägg <b id="tripCount">0</b></button></div><p class="small journal-hint">Öppna boken och fyll den med berättelser från dina upptäcktsfärder.</p></div>
+<div id="newTripPanel" class="hidden"><button class="back" id="backToJournalHome" type="button">← Till bokomslaget</button><h3>✒ Skriv ett nytt kapitel</h3>
+<div class="memory-box" id="tripDiaryForm"><label for="tripTitle">Rubrik för dagen</label><input id="tripTitle" type="text" maxlength="100" placeholder="Till exempel En dag på Hammarö"><label for="tripDate" style="margin-top:9px">Datum</label><input id="tripDate" type="date"><label for="tripLocation" style="margin-top:9px">Var var du?</label><input id="tripLocation" type="text" maxlength="120" placeholder="Plats, kommun eller område"><label for="tripText" style="margin-top:9px">Berätta om utflykten</label><textarea id="tripText" maxlength="10000" placeholder="Vad gjorde du? Vad var roligast? Vilka var med? Skriv precis så mycket du vill…"></textarea><label for="tripPhotos" style="margin-top:9px">📷 Lägg till fotografier</label><input id="tripPhotos" class="memory-photo-input" type="file" accept="image/*" multiple><div class="small">Bilderna sparas i den här telefonens webbläsare.</div><button class="action" id="saveTrip" type="button" style="margin-top:10px">Spara dagboksinlägg</button><div id="tripStatus" class="memory-status" aria-live="polite"></div></div></div>
+<div id="myTripsPanel" class="hidden"><button class="back" id="backToJournalHome2" type="button">← Till bokomslaget</button><h3>📜 Mina dagbokskapitel</h3><div id="tripEntries"><div class="empty">Din resedagbok väntar på den första utflykten.</div></div></div>
+<div style="margin-top:18px"><details><summary class="small" style="cursor:pointer;color:#765a34">⚙ Testinställningar</summary><button class="action secondary" id="resetData" style="margin-top:10px">Nollställ testdata</button></details></div>
+</div></section>
+<section id="tripDetailView" class="hidden"><div class="panel"><button class="action secondary" id="backToDiary" type="button">← Till mina inlägg</button><div id="tripPageContent" style="margin-top:16px"></div></div></section>
 <section id="aboutView" class="hidden">
   <div class="panel">
     <h2>Om Sverigeresan</h2>
@@ -389,33 +349,23 @@ function renderTripPage(){
  const date=document.createElement("div");date.className="timeline-date";date.textContent="✦ "+(trip.date||"Datum saknas");
  const title=document.createElement("h2");title.className="timeline-title";title.textContent=trip.title||"Min utflyktsdag";
  const meta=document.createElement("div");meta.className="timeline-meta";meta.textContent=trip.location||"Plats ej angiven";
- const body=document.createElement("p");body.className="timeline-note";body.style.whiteSpace="pre-wrap";body.textContent=trip.text||"Inga anteckningar.";
- host.append(date,title,meta,body);
- const visits=(data.visits||[]).filter(v=>normaliseDiaryDate(v.date)===normaliseDiaryDate(trip.date));
- const section=document.createElement("section");section.style.cssText="margin:18px 0;padding:14px;background:#efe0bd;border:1px solid #b99a68;border-radius:6px";
- const heading=document.createElement("h3");heading.textContent="📍 Besök registrerade den här dagen";section.appendChild(heading);
- if(visits.length){visits.forEach(v=>{const row=document.createElement("div");row.style.cssText="padding:8px 0;border-bottom:1px solid #d5bd91";const name=document.createElement("strong");name.textContent=v.place||"Registrerat besök";const info=document.createElement("div");info.className="small";info.textContent=[v.municipality,v.category,v.method==="GPS"?"GPS-test":v.test?"Testbesök":"Besök"].filter(Boolean).join(" · ");row.append(name,info);section.appendChild(row)})}
- else{const none=document.createElement("p");none.className="small";none.textContent="Inga besök är registrerade på det här datumet ännu. Registrera ett besök samma dag så dyker det upp här.";section.appendChild(none)}
- host.appendChild(section);
- const photoHeading=document.createElement("h3");photoHeading.textContent="📷 Fotografier från dagen";host.appendChild(photoHeading);
- const gallery=document.createElement("div");gallery.className="memory-photo-grid";host.appendChild(gallery);
- openPhotoDB().then(db=>new Promise((resolve,reject)=>{const req=db.transaction("photos","readonly").objectStore("photos").getAll();req.onsuccess=()=>resolve((req.result||[]).filter(p=>p.tripId===trip.id));req.onerror=()=>reject(req.error)})).then(photos=>{if(!photos.length){gallery.textContent="Inga fotografier har lagts till.";return}photos.forEach(photo=>{const img=document.createElement("img");img.className="memory-photo";img.src=URL.createObjectURL(photo.blob);img.alt="Fotografi från "+(trip.title||"utflykten");gallery.appendChild(img)})}).catch(()=>{gallery.textContent="Kunde inte läsa fotografierna."});
+ const body=document.createElement("p");body.className="timeline-note";body.style.whiteSpace="pre-wrap";body.textContent=trip.text||"Inga anteckningar.";host.append(date,title,meta,body);
+ const ph=document.createElement("h3");ph.textContent="📷 Fotografier från dagen";host.appendChild(ph);const gallery=document.createElement("div");gallery.className="memory-photo-grid";host.appendChild(gallery);
+ const th=document.createElement("h3");th.textContent="🧭 Äventyrstidslinje";th.style.marginTop="22px";host.appendChild(th);const timeline=document.createElement("div");timeline.className="trip-adventure-timeline";host.appendChild(timeline);
+ const day=normaliseDiaryDate(trip.date);
+ const visits=(data.visits||[]).filter(v=>normaliseDiaryDate(v.date)===day).map(v=>({kind:"visit",title:v.place||"Registrerat besök",meta:[v.municipality,v.category,v.method==="GPS"?"GPS-test":v.test?"Testbesök":"Besök"].filter(Boolean).join(" · "),text:"Besöket registrerades i din upptäckarjournal."}));
+ const notes=Object.values(data.notes||{}).filter(n=>n&&normaliseDiaryDate(n.updated)===day).map(n=>({kind:"note",title:n.place||"Platsanteckning",meta:[n.municipality,n.category].filter(Boolean).join(" · "),text:n.text||""}));
+ openPhotoDB().then(db=>new Promise((resolve,reject)=>{const req=db.transaction("photos","readonly").objectStore("photos").getAll();req.onsuccess=()=>resolve(req.result||[]);req.onerror=()=>reject(req.error)})).then(photos=>{
+ const tripPhotos=photos.filter(p=>p.tripId===trip.id);if(!tripPhotos.length)gallery.textContent="Inga fotografier har lagts till.";tripPhotos.forEach(p=>{const img=document.createElement("img");img.className="memory-photo";img.src=URL.createObjectURL(p.blob);img.alt="Fotografi från "+(trip.title||"utflykten");gallery.appendChild(img)});
+ const placePhotos=photos.filter(p=>!p.tripId&&day&&new Date(p.created).toLocaleDateString("sv-SE")===day).map(p=>({kind:"photo",title:p.place||"Fotominne",meta:[p.municipality,p.category].filter(Boolean).join(" · "),text:"Ett fotografi sparades från den här platsen.",blob:p.blob}));
+ const items=[...visits,...notes,...placePhotos];if(!items.length){const e=document.createElement("div");e.className="empty";e.textContent="Inga platsbesök eller platsminnen har registrerats den här dagen ännu. När du registrerar besök eller sparar platsanteckningar dyker de upp här.";timeline.appendChild(e)}
+ items.forEach(item=>{const card=document.createElement("article");card.className="timeline-card";const kind=document.createElement("div");kind.className="timeline-date";kind.textContent=item.kind==="visit"?"📍 BESÖK":item.kind==="note"?"✎ PLATSANTECKNING":"📷 FOTOMINNE";const h=document.createElement("h4");h.className="timeline-title";h.textContent=item.title;const m=document.createElement("div");m.className="timeline-meta";m.textContent=item.meta||"";card.append(kind,h,m);if(item.text){const p=document.createElement("p");p.className="timeline-note";p.textContent=item.text;card.appendChild(p)}if(item.blob){const img=document.createElement("img");img.className="memory-photo";img.src=URL.createObjectURL(item.blob);img.alt="Platsfoto";card.appendChild(img)}timeline.appendChild(card)});
+ }).catch(()=>{timeline.textContent="Kunde inte läsa alla sparade fotominnen just nu."});
 }
 function renderTripDiary(){
- const host=document.getElementById("tripEntries");if(!host)return;host.innerHTML="";
- const trips=Array.isArray(data.trips)?[...data.trips]:[];
- trips.sort((a,b)=>(b.date||"").localeCompare(a.date||""));
- if(!trips.length){host.className="empty";host.textContent="Din resedagbok väntar på den första utflykten. Skriv några rader och skapa ditt första kapitel!";return}
- host.className="";
- trips.forEach(trip=>{
-  const card=document.createElement("article");card.className="timeline-card";card.style.cursor="pointer";
-  const date=document.createElement("div");date.className="timeline-date";date.textContent="✦ "+(trip.date||"Datum saknas");
-  const title=document.createElement("h3");title.className="timeline-title";title.textContent=trip.title||"En utflyktsdag";
-  const meta=document.createElement("div");meta.className="timeline-meta";meta.textContent=trip.location||"Plats ej angiven";
-  const sameDay=(data.visits||[]).filter(v=>normaliseDiaryDate(v.date)===normaliseDiaryDate(trip.date));
-  const summary=document.createElement("p");summary.className="small";summary.textContent=(sameDay.length? "📍 "+sameDay.length+" registrerat besök"+(sameDay.length===1?"":""):"Inga registrerade besök ännu")+" · Öppna dagbokssidan →";
-  card.append(date,title,meta,summary);card.onclick=()=>openTripPage(trip.id);host.appendChild(card);
- });
+ const host=document.getElementById("tripEntries");if(!host)return;host.innerHTML="";const trips=Array.isArray(data.trips)?[...data.trips]:[];trips.sort((a,b)=>(b.date||"").localeCompare(a.date||""));const count=document.getElementById("tripCount");if(count)count.textContent=trips.length;
+ if(!trips.length){host.className="empty";host.textContent="Din resedagbok väntar på det första kapitlet. Välj Nytt inlägg för att börja.";return}host.className="";
+ trips.forEach(trip=>{const card=document.createElement("article");card.className="timeline-card";card.style.cursor="pointer";const date=document.createElement("div");date.className="timeline-date";date.textContent="✦ "+(trip.date||"Datum saknas");const title=document.createElement("h3");title.className="timeline-title";title.textContent=trip.title||"En utflyktsdag";const meta=document.createElement("div");meta.className="timeline-meta";meta.textContent=trip.location||"Plats ej angiven";const n=(data.visits||[]).filter(v=>normaliseDiaryDate(v.date)===normaliseDiaryDate(trip.date)).length;const summary=document.createElement("p");summary.className="small";summary.textContent=(n?"📍 "+n+" registrerat besök"+(n===1?"":""):"Äventyrstidslinje och minnen visas på kapitlets sida")+" · Öppna kapitel →";card.append(date,title,meta,summary);card.onclick=()=>openTripPage(trip.id);host.appendChild(card)});
 }
 async function saveTripEntry(){
  const title=document.getElementById("tripTitle").value.trim(),date=document.getElementById("tripDate").value,location=document.getElementById("tripLocation").value.trim(),body=document.getElementById("tripText").value.trim(),input=document.getElementById("tripPhotos"),status=document.getElementById("tripStatus"),button=document.getElementById("saveTrip");
@@ -428,13 +378,18 @@ async function saveTripEntry(){
  catch(e){status.textContent="Texten är sparad, men ett eller flera foton kunde inte sparas: "+(e.message||"okänt fel")}
  document.getElementById("tripTitle").value="";document.getElementById("tripDate").value=new Date().toLocaleDateString("sv-SE");document.getElementById("tripLocation").value="";document.getElementById("tripText").value="";input.value="";
  if(!status.textContent.startsWith("Texten är sparad"))status.textContent="✓ Utflykten är sparad"+(saved?" tillsammans med "+saved+" foto(n).":".");
- button.disabled=false;renderTripDiary();
+ button.disabled=false;renderTripDiary();showJournalPanel("list");
 }
-function renderJournal(){renderStats();renderTripDiary();renderTimeline();if(selectedTripId&& !document.getElementById("tripDetailView").classList.contains("hidden"))renderTripPage()}
+function renderJournal(){renderStats();renderTripDiary();if(selectedTripId&& !document.getElementById("tripDetailView").classList.contains("hidden"))renderTripPage()}
 function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>show(b.dataset.tab==="map"?"mapView":b.dataset.tab==="journal"?"journalView":"aboutView"));
 document.getElementById("backToMap").onclick=()=>show("mapView");
-document.getElementById("backToDiary").onclick=()=>show("journalView");
+document.getElementById("backToDiary").onclick=()=>{show("journalView");showJournalPanel("list")};
+function showJournalPanel(which){document.getElementById("journalHome").classList.toggle("hidden",which!=="home");document.getElementById("newTripPanel").classList.toggle("hidden",which!=="new");document.getElementById("myTripsPanel").classList.toggle("hidden",which!=="list");if(which==="list")renderTripDiary()}
+document.getElementById("newTripTab").onclick=()=>showJournalPanel("new");
+document.getElementById("myTripsTab").onclick=()=>showJournalPanel("list");
+document.getElementById("backToJournalHome").onclick=()=>showJournalPanel("home");
+document.getElementById("backToJournalHome2").onclick=()=>showJournalPanel("home");
 document.getElementById("backToMunicipality").onclick=()=>show("municipalityView");
 document.getElementById("manualTest").onclick=()=>addVisit("Manuell");
 document.getElementById("gpsTest").onclick=()=>{
