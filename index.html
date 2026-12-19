@@ -199,9 +199,15 @@ const cats=[
 
 // Första verifierade arbetslistan för Hammarö. Koordinater läggs till efter kontroll.
 const placesByCategory={
- "Statyer & monument":[],
- "Kulturhistoriska byggnader":[],
+ "Statyer & monument":[
+  {name:"Mural konst i Skoghall",description:"Upptäck fågelmotiven som muralmålaren Sagie (Christoffer Siwertz-Svedjeby) har skapat i Skoghall. Här finns bland annat en pilfink vid Åråsvägen samt en fiskmås och en gräsand på var sin sida av Lillängsvägen på vägen mot Lillängshamnen. Ett litet konststråk att upptäcka till fots.",source:"https://www.visitvarmland.com/tips-och-guider/street-art-i-varmland/"},
+ ],
+ "Kulturhistoriska byggnader":[
+  {name:"Skoghalls kyrka",description:"Skoghalls kyrka invigdes i advent 1957 och ritades med inspiration från de medeltida stenkyrkornas rena och strama linjer. Den vita kyrkan ligger centralt i Skoghall. Inne i kyrkan finns även Hammarösnipan, en miniatyr av en lokal båtmodell från tiden efter 1875. Församlingen anger särskilda öppettider för den som vill gå in och besöka kyrkorummet.",source:"https://www.svenskakyrkan.se/hammaro/skoghalls-kyrka"},
+ ],
  "Natur & geografi":[
+  {name:"Möruddens badplats",description:"En av Hammarös största och mest välbesökta badplatser vid Vänern. Här finns sandstrand, stora gräsytor, brygga, handikappramp, grillplats, lekplats, kiosk, restaurang, camping, omklädningsmöjligheter och toaletter. En fin plats för bad och en heldag vid vattnet. Hundar får inte bada eller rastas vid kommunens officiella badplatser.",source:"https://hammaro.se/uppleva-och-gora/visit-hammaro/se-och-gora/moruddens-badplats"},
+
   {name:"Sankt Olofs gryta",imageUrl:"https://uploads.naturkartan-cdn.se/3b9f5d0d663559809720c33ae28881b3.jpg",description:"En liten jättegryta i berget, cirka 35 centimeter i diameter, vid Edsviken i Skoghall. Den tros ha formats av smältvatten och stenar i slutet av istiden. Enligt lokal tradition ska pilgrimer ha lämnat mynt här som tack efter överfarten över Vänern. Platsen nås via promenadstråket från Lillängshamnen.",lat:59.316722,lon:13.454444,coordinateStatus:"Kartkontrollerad",coordinateSource:"Lantmäteriets karta (SWEREF 99 TM: N 6576340, E 412026)",coordinateNote:"Kartposition från Lantmäteriet. Väntar på fysisk kontroll vid själva jättegrytan.",gpsRadius:50,mapUrl:"https://www.openstreetmap.org/?mlat=59.316722&mlon=13.454444#map=19/59.316722/13.454444",source:"https://www.visitvarmland.com/hammaro/kultur-historia/sankt-olofs-gryta/"},
   
   {name:"Kilenegården",imageUrl:"https://hammaro.se/images/18.5a6bf5de19c2c5efa7f9701/1770728027805/Hammaro-JS14l.jpg",description:"Hammarö kommuns stora friluftscentrum med motionsspår, vandringsleder, utegym, lekplats och grillstugor. Härifrån utgår bland annat Bonäsleden mot Vänern.",source:"https://hammaro.se/uppleva-och-gora/visit-hammaro/se-och-gora/kilenegarden"}
@@ -211,8 +217,11 @@ const placesByCategory={
   {name:"Hovlanda runsten",description:"En fragmentarisk runsten från vikingatiden vid Västra Hovlanda. Ett ovanligt och värdefullt spår av Hammarös äldre historia.",source:""},
   {name:"Hammars udde",description:"Ett kultur- och naturområde norr om Hammarö kyrka. Här finns ett stort gravfält från järnåldern, en domarring och en cirka tre kilometer lång pilgrimsled.",source:"https://hammaro.se/uppleva-och-gora/visit-hammaro/se-och-gora/hammaro-kulturbygd"}
  ],
- "Udda & speciella platser":[],
+ "Udda & speciella platser":[
+  {name:"Snarkstenen vid Gråberg",description:"Ett omkring 3,5 meter högt flyttblock av röd gnejs i den gamla hagmarken öster om Gråbergs by. Enligt sägnen kastades stenen av en jätte som stördes i sin sömn. Folktron berättar också att stenen kan ge ifrån sig ett snarkande ljud och vänder sig när den hör kyrkklockorna i Karlstad. Ett sägenomspunnet naturminne och Hammarös största flyttblock.",source:"https://hammaro.se/uppleva-och-gora/visit-hammaro/se-och-gora/ovriga-kulturmiljoer-och-historiska-platser"},
+ ],
  "Övriga sevärdheter":[
+  {name:"Lillängshamnen",description:"En levande gästhamn och populärt utflyktsmål vid Vänern, bara en kort promenad från Skoghalls centrum. Här kan du strosa längs bryggorna, se båtlivet och njuta av utsikten över Vänerskärgården. I närheten finns restaurang, fiskrökeri, delikatessbutik, badmöjligheter och Skoghalls bangolf. Under sommaren går även båtbussar härifrån.",source:"https://hammaro.se/uppleva-och-gora/visit-hammaro/se-och-gora/lillangshamnen"},
   {name:"Skoghalls bangolf",description:"Bangolfanläggning i Skoghall med filtbanor, betongbana och äventyrsgolf. Ett trevligt besöksmål för både nybörjare och vana bangolfare.",source:"https://hammaro.se/uppleva-och-gora/visit-hammaro"}
  ]
 };
